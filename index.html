@@ -170,6 +170,18 @@ body:has(.multibar) #toast { bottom: 150px; }
 .mb.am { opacity: .55; border-style: dashed; }
 .note { width: 100%; margin: 10px 0 2px; }
 
+/* roue de tirage au sort */
+.wh-box { position: relative; width: min(100%, 420px, 52vh); margin: 6px auto 0; }
+.wh-box svg { display: block; width: 100%; height: auto; }
+.wh-box text { font-weight: 650; fill: #1f2a24; }
+#wh-rot { transform-origin: 0 0; transform-box: view-box; }
+.wh-res { text-align: center; font-size: 1.6rem; font-weight: 800; min-height: 2.2rem; margin: 4px 0; }
+.wh-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
+.wh-acts .btn.big { font-size: 1.15rem; padding: 12px 28px; }
+.chip.off { opacity: .5; text-decoration: line-through; border-style: dashed; }
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.wh-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: space-between; margin: 8px 0 2px; }
+
 /* toast */
 #toast { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; background: #1f2a24; color: #fff; border-radius: 14px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; max-width: calc(100% - 24px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 #toast { pointer-events: none; }
@@ -255,7 +267,7 @@ table.t tr.click { cursor: pointer; }
    Toutes les données restent sur l'appareil, chiffrées (AES-GCM) avec une clé
    protégée par le code du professeur (PBKDF2). Rien n'est envoyé sur internet.
    ========================================================= */
-const APP_VERSION = '2026-11-20.1';
+const APP_VERSION = '2026-11-29.1';
 const LS_KEYS = 'maclasse-cles', LS_DATA = 'maclasse-donnees', LS_TRY = 'maclasse-essais';
 const DAY = 864e5;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1043,7 +1055,7 @@ function renderLesson() {
   let h = bar(esc(c.name), () => go({ name: 'home' })) + `<main class="wrap wide${mode ? ' edit' : ''}">`;
   h += `<div class="subbar"><select id="l-room" aria-label="Salle">${S.rooms.map((r) => `<option value="${r.id}"${room && r.id === room.id ? ' selected' : ''}>🏫 ${esc(r.name)}</option>`).join('')}<option value=""${room ? '' : ' selected'}>☰ Liste (sans plan)</option></select>`;
   if (mode) h += `<div class="seg"><button class="${mode === 'eleves' ? 'on' : ''}" data-mode="eleves">👥 Placer les élèves</button><button class="${mode === 'tables' ? 'on' : ''}" data-mode="tables">🪑 Bouger les tables</button></div><button class="btn sm primary" id="l-done">✔ Terminé</button>`;
-  else h += `${room ? '<button class="btn sm" id="l-edit">✏️ Modifier le plan</button>' : ''}<button class="btn sm" id="l-suivi">📋 Suivi${(() => { const a = classAlerts(c); return a.neg || a.pos ? ` <span class="pill ${a.neg ? 'red' : 'green'}">${a.neg + a.pos}</span>` : ''; })()}</button><button class="btn sm" id="l-jauge" title="Jauge de classe">🏆 ${gaugeLabel(c)}</button><button class="btn sm" id="l-class" title="Élèves de la classe">👥</button>${dist.length ? `<button class="btn sm" id="l-dist" title="Distribuent les feuilles aujourd'hui">📄 ${dist.map((t) => esc(t.name)).join(', ')}</button>` : ''}`;
+  else h += `${room ? '<button class="btn sm" id="l-edit">✏️ Modifier le plan</button>' : ''}<button class="btn sm" id="l-suivi">📋 Suivi${(() => { const a = classAlerts(c); return a.neg || a.pos ? ` <span class="pill ${a.neg ? 'red' : 'green'}">${a.neg + a.pos}</span>` : ''; })()}</button><button class="btn sm" id="l-jauge" title="Jauge de classe">🏆 ${gaugeLabel(c)}</button><button class="btn sm" id="l-class" title="Élèves de la classe">👥</button>${c.students.length ? '<button class="btn sm" id="l-roue" title="Tirer au sort un élève">🎡 Roue</button>' : ''}${dist.length ? `<button class="btn sm" id="l-dist" title="Distribuent les feuilles aujourd'hui">📄 ${dist.map((t) => esc(t.name)).join(', ')}</button>` : ''}`;
   h += '</div>';
   if (mode === 'tables') {
     h += tablesEditorHTML(room) + '</main>';
@@ -1098,6 +1110,7 @@ function bindLessonBar(c, room) {
   $('#l-suivi')?.addEventListener('click', () => go({ name: 'suivi', c: c.id }));
   $('#l-class')?.addEventListener('click', () => go({ name: 'classe', c: c.id }));
   $('#l-dist')?.addEventListener('click', () => openDist(c));
+  $('#l-roue')?.addEventListener('click', () => openWheel(c));
   $('#l-add')?.addEventListener('click', () => go({ name: 'classe', c: c.id }));
   $('#l-newroom')?.addEventListener('click', () => go({ name: 'salle', r: null, back: { name: 'lesson', c: c.id } }));
 }
@@ -1117,6 +1130,107 @@ function openStudent(c, stu) {
     $$('.mb', o).forEach((b) => { b.onclick = () => recordAsk(c, stu, b.dataset.m, $('#sh-note', o).value.trim()); });
     $$('[data-rmev]', o).forEach((b) => { b.onclick = () => removeEvent(b.dataset.rmev, () => openStudent(c, stu)); });
     $$('[data-edn]', o).forEach((b) => { b.onclick = () => editNote(b.dataset.edn, () => openStudent(c, stu)); });
+  });
+}
+/* ---------- Roue de tirage au sort (29/11/2026) ----------
+   Deux façons : « Toute la classe » (on enlève les absents d'un toucher) ou « Je choisis » (on coche les élèves).
+   Absents, choix et élèves déjà tirés restent en mémoire pour la journée, tant que l'appli est ouverte (rien n'est enregistré). */
+const WHEEL = {};
+const WH_COLORS = ['#cfe6d8', '#f6dcb4', '#cddcf3', '#f3cfcb', '#e6dcf3', '#f3ecb8', '#c9e8e6', '#ead8c8'];
+function wheelState(c) {
+  const day = new Date().toDateString();
+  if (!WHEEL[c.id] || WHEEL[c.id].day !== day) WHEEL[c.id] = { day, mode: 'classe', abs: new Set(), pick: new Set(), out: new Set(), rot: 0, last: null };
+  return WHEEL[c.id];
+}
+function wheelPool(c, w) {
+  const ok = w.mode === 'classe' ? (t) => !w.abs.has(t.id) && !w.out.has(t.id) : (t) => w.pick.has(t.id);
+  return c.students.filter(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+function wheelSVG(pool, rot) {
+  const n = pool.length, R = 100;
+  let g = '';
+  if (!n) g = `<circle r="${R}" fill="#eef1ec" stroke="#dfe3dc"/><text text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#5f6b64">Personne dans la roue</text>`;
+  else if (n === 1) g = `<circle r="${R}" fill="${WH_COLORS[0]}" stroke="#fff"/><text text-anchor="middle" dominant-baseline="middle" font-size="14">${esc(pool[0].name)}</text>`;
+  else {
+    const a = 360 / n, fs = Math.max(5.5, Math.min(12, 160 / n + 3)), max = n > 24 ? 11 : 14;
+    const pt = (d) => { const r = d * Math.PI / 180; return `${(R * Math.sin(r)).toFixed(2)} ${(-R * Math.cos(r)).toFixed(2)}`; };
+    pool.forEach((t, i) => {
+      let col = WH_COLORS[i % WH_COLORS.length];
+      if (i === n - 1 && i % WH_COLORS.length === 0) col = WH_COLORS[3];
+      const nm = t.name.length > max ? t.name.slice(0, max - 1) + '…' : t.name;
+      g += `<path d="M0 0 L${pt(i * a)} A${R} ${R} 0 ${a > 180 ? 1 : 0} 1 ${pt((i + 1) * a)} Z" fill="${col}" stroke="#fff" stroke-width="1"/>`;
+      g += `<text transform="rotate(${(i + 0.5) * a - 90}) translate(${R - 6} 0)" text-anchor="end" dominant-baseline="middle" font-size="${fs.toFixed(1)}">${esc(nm)}</text>`;
+    });
+  }
+  return `<svg viewBox="-110 -116 220 228" aria-hidden="true"><g id="wh-rot" style="transform: rotate(${rot}deg)">${g}</g>
+    <circle r="9" fill="#fff" stroke="#dfe3dc" stroke-width="2"/><path d="M-9 -114 L9 -114 L0 -94 Z" fill="#2f6b4f" stroke="#fff" stroke-width="1.5"/></svg>`;
+}
+function openWheel(c) {
+  const w = wheelState(c);
+  let spinning = false;
+  const studs = c.students.slice().sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  openSheet(`<div class="sheet-h"><div><b>🎡 Tirage au sort</b><div class="small muted">${esc(c.name)}</div></div><button class="ib" id="sh-x" aria-label="Fermer">✕</button></div>
+    <div class="wh-top"><div class="seg"><button data-whm="classe">👥 Toute la classe</button><button data-whm="choix">☑️ Je choisis</button></div><span class="small muted" id="wh-count"></span></div>
+    <div class="wh-box" id="wh-box"></div>
+    <div class="wh-res" id="wh-res" aria-live="polite"></div>
+    <div class="wh-acts"><button class="btn primary big" id="wh-spin">🎲 Tourner</button><button class="btn sm" id="wh-note" hidden>📝 Noter</button><button class="btn sm" id="wh-out" hidden>✕ Enlever de la roue</button></div>
+    <h3 id="wh-help"></h3>
+    <div class="chips">${studs.map((t) => `<button class="chip" data-wh="${t.id}">${esc(t.name)}</button>`).join('')}</div>
+    <div class="row" id="wh-tools" style="margin-top:8px"></div>`, (o) => {
+    const last = () => c.students.find((t) => t.id === w.last);
+    const draw = () => {
+      const pool = wheelPool(c, w);
+      $('#wh-box', o).innerHTML = wheelSVG(pool, w.rot);
+      $$('[data-whm]', o).forEach((b) => b.classList.toggle('on', b.dataset.whm === w.mode));
+      $$('[data-wh]', o).forEach((b) => {
+        const id = b.dataset.wh;
+        b.classList.toggle('off', w.mode === 'classe' && (w.abs.has(id) || w.out.has(id)));
+        b.classList.toggle('on', w.mode === 'choix' && w.pick.has(id));
+        b.title = w.mode === 'classe' ? (w.abs.has(id) ? 'Absent' : w.out.has(id) ? 'Déjà tiré' : '') : '';
+      });
+      $('#wh-count', o).textContent = `${pool.length} dans la roue`;
+      $('#wh-help', o).textContent = w.mode === 'classe' ? 'Touche un absent pour l’enlever de la roue' : 'Touche les élèves à mettre dans la roue';
+      const nAbs = [...w.abs].filter((id) => c.students.some((t) => t.id === id)).length;
+      $('#wh-tools', o).innerHTML = w.mode === 'classe'
+        ? (w.out.size ? `<button class="btn sm" id="wh-reset">↺ Remettre les élèves déjà tirés (${w.out.size})</button>` : '') + (nAbs ? `<span class="small muted">${nAbs} absent${nAbs > 1 ? 's' : ''}</span>` : '')
+        : '<button class="btn sm" id="wh-all">Tout cocher</button><button class="btn sm" id="wh-none">Tout décocher</button>';
+      $('#wh-spin', o).disabled = !pool.length;
+      const l = last(), inPool = l && pool.some((t) => t.id === l.id);
+      $('#wh-res', o).textContent = l ? '👉 ' + l.name : '';
+      $('#wh-note', o).hidden = !l;
+      $('#wh-out', o).hidden = !inPool;
+      $('#wh-reset', o)?.addEventListener('click', () => { w.out.clear(); draw(); });
+      $('#wh-all', o)?.addEventListener('click', () => { c.students.forEach((t) => w.pick.add(t.id)); draw(); });
+      $('#wh-none', o)?.addEventListener('click', () => { w.pick.clear(); draw(); });
+    };
+    $('#sh-x', o).onclick = closeSheet;
+    $$('[data-whm]', o).forEach((b) => { b.onclick = () => { if (spinning) return; w.mode = b.dataset.whm; w.last = null; draw(); }; });
+    $$('[data-wh]', o).forEach((b) => { b.onclick = () => {
+      if (spinning) return;
+      const id = b.dataset.wh;
+      if (w.mode === 'classe') { if (w.out.has(id)) w.out.delete(id); else if (w.abs.has(id)) w.abs.delete(id); else w.abs.add(id); }
+      else if (w.pick.has(id)) w.pick.delete(id); else w.pick.add(id);
+      draw();
+    }; });
+    $('#wh-out', o).onclick = () => { const l = last(); if (!l || spinning) return; if (w.mode === 'classe') w.out.add(l.id); else w.pick.delete(l.id); draw(); };
+    $('#wh-note', o).onclick = () => { const l = last(); if (l && !spinning) openStudent(c, l); };
+    $('#wh-spin', o).onclick = () => {
+      const pool = wheelPool(c, w); if (!pool.length || spinning) return;
+      const r = new Uint32Array(2); crypto.getRandomValues(r);
+      const i = r[0] % pool.length, a = 360 / pool.length;
+      const jit = ((r[1] / 4294967296) - 0.5) * a * 0.7;
+      const want = (((-(i + 0.5) * a - jit) % 360) + 360) % 360;
+      const cur = ((w.rot % 360) + 360) % 360;
+      const slow = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      w.rot += (slow ? 360 * 5 : 360) + ((want - cur + 360) % 360);
+      w.last = null; spinning = true;
+      $('#wh-res', o).textContent = '…'; $('#wh-note', o).hidden = true; $('#wh-out', o).hidden = true; $('#wh-spin', o).disabled = true;
+      const g = $('#wh-rot', o), ms = slow ? 4200 : 900;
+      g.style.transition = `transform ${ms}ms cubic-bezier(.15,.7,.2,1)`;
+      requestAnimationFrame(() => { g.style.transform = `rotate(${w.rot}deg)`; });
+      setTimeout(() => { spinning = false; w.last = pool[i].id; if (document.body.contains(o)) draw(); }, ms + 80);
+    };
+    draw();
   });
 }
 /** Motifs pour lesquels l'appli demande une précision à la saisie (demandé le 20/11/2026 pour « Attitude ») */

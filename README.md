@@ -13,6 +13,11 @@ Outil pour tablette ou téléphone : en deux touches, tu notes une remarque ou u
 - **Jauge de classe** (🏆) : chaque point positif fait avancer la jauge de 1. Chaque remarque la fait reculer (½ point par défaut, réglable : 0, ½ ou 1). Tu peux ajouter des bonus pour toute la classe (＋1, ＋3). L'écran affiche l'objectif, la récompense et le ratio positifs / remarques, sans aucun prénom : il peut être projeté. Quand la jauge est pleine, « Récompense donnée » lance une nouvelle manche.
 - **Enlever une remarque** : touche l'élève, puis « ✕ Enlever » dans la liste « Noté cette semaine ». Pour une remarque plus ancienne : « Voir sa fiche » → Historique → ✕. Un bouton « Annuler » permet de revenir en arrière.
 - **Distribution des feuilles** : le bouton 📄 dans la barre du cours indique les 2 élèves qui distribuent aujourd'hui (ils ont aussi 📄 sur le plan). Ça tourne tout seul **une fois par jour de cours**, par ordre alphabétique : au premier cours de la journée avec cette classe ; les autres cours du même jour gardent les mêmes élèves. L'outil connaît l'emploi du temps École Directe (si la sauvegarde en ligne est active) : si tu ouvres la classe un jour où tu ne l'as pas en cours, ça ne change pas. Les jours sans cours et les vacances ne sautent personne. Touche le bouton pour remplacer un absent, choisir quelqu'un d'autre ou passer aux suivants tout de suite.
+- **Roue de tirage au sort** (🎡 Roue, dans la barre du cours) : « 🎲 Tourner » désigne un élève au hasard.
+  - **Toute la classe** : touche le prénom d'un absent pour l'enlever de la roue (touche-le encore pour le remettre).
+  - **Je choisis** : touche seulement les élèves à mettre dans la roue (« Tout cocher » / « Tout décocher »).
+  - Après un tirage : « ✕ Enlever de la roue » pour ne pas retomber sur le même élève, « 📝 Noter » pour ouvrir sa feuille de saisie. « ↺ Remettre » fait revenir les élèves déjà tirés.
+  - Absents et choix sont gardés pour la journée tant que l'appli reste ouverte. Rien n'est enregistré ni envoyé.
 - **Paliers** (modifiables dans ⚙️) :
   - 3 remarques dans la semaine (remise à zéro le lundi) : **un travail en plus à chaque fois**, et selon le délai :
     - la 1re fois : seulement le travail en plus ;
