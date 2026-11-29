@@ -18,6 +18,13 @@ Outil pour tablette ou téléphone : en deux touches, tu notes une remarque ou u
   - **Je choisis** : touche seulement les élèves à mettre dans la roue (« Tout cocher » / « Tout décocher »).
   - Après un tirage : « ✕ Enlever de la roue » pour ne pas retomber sur le même élève, « 📝 Noter » pour ouvrir sa feuille de saisie. « ↺ Remettre » fait revenir les élèves déjà tirés.
   - Absents et choix sont gardés pour la journée tant que l'appli reste ouverte. Rien n'est enregistré ni envoyé.
+- **Mode Chut** (🤫 Chut, dans la barre du cours) : à projeter. Le calme fait apparaître un dessin surprise, case par case (chat cool, fusée, glace, robot, donut, pieuvre, ou « ? » pour une surprise).
+  - Choisis la **durée de calme** pour finir le dessin et le **niveau attendu** (silence, chuchotements, calme, travail de groupe).
+  - « Tester le micro » : la barre montre le bruit, le trait noir la limite. Si ça se fâche trop vite (ou pas assez), règle la **sensibilité**.
+  - Quand c'est trop bruyant, les yeux se fâchent, « CHUUUT ! » apparaît et le dessin s'arrête. Il repart quand le calme revient.
+  - Dessin fini : « BRAVO ! » et tu peux donner **+3 à la jauge de la classe** d'un toucher.
+  - ⛶ Plein écran pour projeter. L'outil ne se verrouille pas pendant le mode, mais le code est redemandé en quittant si le délai est dépassé.
+  - Le micro mesure seulement le volume, sur l'appareil : **rien n'est enregistré ni envoyé**. Il s'éteint dès que tu quittes le mode.
 - **Paliers** (modifiables dans ⚙️) :
   - 3 remarques dans la semaine (remise à zéro le lundi) : **un travail en plus à chaque fois**, et selon le délai :
     - la 1re fois : seulement le travail en plus ;

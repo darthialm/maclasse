@@ -180,6 +180,47 @@ body:has(.multibar) #toast { bottom: 150px; }
 .wh-acts .btn.big { font-size: 1.15rem; padding: 12px 28px; }
 .chip.off { opacity: .5; text-decoration: line-through; border-style: dashed; }
 .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* mode Chut : réglages */
+.ch-arts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ch-arts button { border: 3px solid var(--line); border-radius: 14px; padding: 0; overflow: hidden; background: #241a5c; cursor: pointer; aspect-ratio: 1; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .95rem; }
+.ch-arts button svg { width: 100%; height: 100%; display: block; }
+.ch-arts button.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ch-arts .sur { background: repeating-conic-gradient(#ff3d8b 0 25%, #ffd60a 0 50%) 0 0 / 28px 28px; color: #14112b; font-size: 2.2rem; }
+.ch-meter { position: relative; height: 18px; border-radius: 99px; background: #e8e6f2; overflow: hidden; margin: 8px 0; }
+.ch-meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #2ec27e, #ffd60a 55%, #ff3d3d); border-radius: 99px; transition: width .08s linear; }
+.ch-meter b { position: absolute; top: -3px; bottom: -3px; width: 4px; background: #14112b; border-radius: 2px; }
+.ch-go { font-size: 1.25rem; padding: 14px 34px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+/* mode Chut : écran projeté */
+.ch-run { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1vh; padding: 1.5vh 12px max(10px, env(safe-area-inset-bottom)); color: #fff; overflow: hidden;
+  background: radial-gradient(circle, rgba(255,255,255,.07) 2px, transparent 2.6px) 0 0 / 22px 22px, #1c1446; transition: background-color .3s; font-weight: 800; }
+.ch-run.loud { background-color: #5a1030; }
+.ch-eyes { position: relative; height: 13vh; min-height: 70px; }
+.ch-eyes svg { height: 100%; width: auto; display: block; }
+.ch-bub { position: absolute; left: 92%; top: -4%; background: #ffd60a; color: #e0123d; font-size: clamp(1.3rem, 4.5vh, 2.6rem); font-weight: 900; padding: .5em .9em; white-space: nowrap; letter-spacing: .02em;
+  clip-path: polygon(0% 18%, 14% 22%, 10% 0%, 30% 16%, 42% 2%, 52% 18%, 70% 0%, 72% 20%, 96% 10%, 86% 34%, 100% 50%, 86% 62%, 98% 88%, 74% 78%, 64% 100%, 50% 82%, 34% 98%, 28% 80%, 4% 92%, 14% 66%, 0% 50%, 12% 38%);
+  transform: rotate(-8deg) scale(0); transition: transform .25s cubic-bezier(.3,1.8,.5,1); }
+.ch-run.loud .ch-bub { transform: rotate(-8deg) scale(1); }
+.ch-art { position: relative; width: min(64vh, 84vw); aspect-ratio: 1; border: 8px solid #14112b; border-radius: 24px; overflow: hidden; box-shadow: 12px 12px 0 #ff3d8b, 0 0 0 4px #fff; background: #fff; flex: none; }
+.ch-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ch-run.loud .ch-art { animation: ch-shake .35s infinite; }
+@keyframes ch-shake { 0%,100% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-6px,2px) rotate(-1deg); } 75% { transform: translate(6px,-2px) rotate(1deg); } }
+.ch-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); }
+.ch-tiles i { border: 2px solid #14112b; transition: transform .7s cubic-bezier(.4,-0.5,.6,1.4), opacity .7s; display: grid; place-items: center; font-style: normal; color: rgba(20,17,43,.35); font-size: min(4vh, 5vw); }
+.ch-tiles i.gone { transform: scale(0) rotate(160deg); opacity: 0; }
+.ch-foot { width: min(720px, 100%); display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.ch-info { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: clamp(1rem, 3vh, 1.6rem); text-shadow: 2px 2px 0 #14112b; }
+.ch-run .ch-meter { height: 14px; margin: 0; background: rgba(255,255,255,.15); }
+.ch-run .ch-meter b { background: #fff; }
+.ch-btns { display: flex; gap: 8px; justify-content: center; }
+.ch-btns button { border: 3px solid #14112b; background: #fff; color: #14112b; border-radius: 14px; font-weight: 800; padding: 8px 16px; cursor: pointer; box-shadow: 4px 4px 0 #14112b; }
+.ch-btns button:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 #14112b; }
+.ch-done { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; z-index: 2; }
+.ch-bravo { font-size: clamp(3rem, 14vh, 8rem); font-weight: 900; color: #ffd60a; -webkit-text-stroke: 4px #14112b; text-shadow: 8px 8px 0 #ff3d8b; transform: rotate(-6deg); animation: ch-pop .6s cubic-bezier(.3,1.8,.5,1) both; position: absolute; top: 4vh; }
+@keyframes ch-pop { from { transform: rotate(-6deg) scale(0); } }
+.ch-conf { position: absolute; top: -5vh; width: 12px; height: 18px; border: 2px solid #14112b; animation: ch-fall linear infinite; pointer-events: none; }
+@keyframes ch-fall { to { transform: translateY(115vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .ch-run.loud .ch-art, .ch-conf { animation: none; } .ch-conf { display: none; } }
 .wh-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: space-between; margin: 8px 0 2px; }
 
 /* toast */
@@ -267,7 +308,7 @@ table.t tr.click { cursor: pointer; }
    Toutes les données restent sur l'appareil, chiffrées (AES-GCM) avec une clé
    protégée par le code du professeur (PBKDF2). Rien n'est envoyé sur internet.
    ========================================================= */
-const APP_VERSION = '2026-11-29.1';
+const APP_VERSION = '2026-11-29.2';
 const LS_KEYS = 'maclasse-cles', LS_DATA = 'maclasse-donnees', LS_TRY = 'maclasse-essais';
 const DAY = 864e5;
 const $ = (s, r = document) => r.querySelector(s);
@@ -355,7 +396,14 @@ function touchSession(force) {
 function bump() {
   clearTimeout(idleT); if (!S) return;
   touchSession();
-  idleT = setTimeout(() => { if (S && Date.now() >= sessUntil) lock(); else bump(); }, Math.max(1000, sessUntil - Date.now() + 500));
+  const chk = () => {
+    if (!S) return;
+    if (Date.now() < sessUntil) return bump();
+    // Mode Chut projeté : on ne verrouille pas en plein milieu, mais le code sera demandé en quittant le mode
+    if (chActive()) { CH.lockDue = true; idleT = setTimeout(chk, 5000); return; }
+    lock();
+  };
+  idleT = setTimeout(chk, Math.max(1000, sessUntil - Date.now() + 500));
 }
 ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, bump, { passive: true }));
 document.addEventListener('visibilitychange', () => {
@@ -921,10 +969,11 @@ function openMail(stu, type) {
 }
 /* ---------- Rendu ---------- */
 function render() {
+  if (view.name !== 'chut' && (CH.mic || CH.run)) chStop();
   if (!hasKeys()) return renderSetup();
   if (!S) return renderLock();
   bump();
-  const r = { home: renderHome, lesson: renderLesson, jauge: renderJauge, suivi: renderSuivi, eleve: renderEleve, parents: renderParents, classe: renderClasse, salles: renderSalles, salle: renderSalle, reglages: renderReglages, securite: renderSecurite }[view.name];
+  const r = { home: renderHome, lesson: renderLesson, jauge: renderJauge, chut: renderChut, suivi: renderSuivi, eleve: renderEleve, parents: renderParents, classe: renderClasse, salles: renderSalles, salle: renderSalle, reglages: renderReglages, securite: renderSecurite }[view.name];
   (r || renderHome)();
 }
 
@@ -1055,7 +1104,7 @@ function renderLesson() {
   let h = bar(esc(c.name), () => go({ name: 'home' })) + `<main class="wrap wide${mode ? ' edit' : ''}">`;
   h += `<div class="subbar"><select id="l-room" aria-label="Salle">${S.rooms.map((r) => `<option value="${r.id}"${room && r.id === room.id ? ' selected' : ''}>🏫 ${esc(r.name)}</option>`).join('')}<option value=""${room ? '' : ' selected'}>☰ Liste (sans plan)</option></select>`;
   if (mode) h += `<div class="seg"><button class="${mode === 'eleves' ? 'on' : ''}" data-mode="eleves">👥 Placer les élèves</button><button class="${mode === 'tables' ? 'on' : ''}" data-mode="tables">🪑 Bouger les tables</button></div><button class="btn sm primary" id="l-done">✔ Terminé</button>`;
-  else h += `${room ? '<button class="btn sm" id="l-edit">✏️ Modifier le plan</button>' : ''}<button class="btn sm" id="l-suivi">📋 Suivi${(() => { const a = classAlerts(c); return a.neg || a.pos ? ` <span class="pill ${a.neg ? 'red' : 'green'}">${a.neg + a.pos}</span>` : ''; })()}</button><button class="btn sm" id="l-jauge" title="Jauge de classe">🏆 ${gaugeLabel(c)}</button><button class="btn sm" id="l-class" title="Élèves de la classe">👥</button>${c.students.length ? '<button class="btn sm" id="l-roue" title="Tirer au sort un élève">🎡 Roue</button>' : ''}${dist.length ? `<button class="btn sm" id="l-dist" title="Distribuent les feuilles aujourd'hui">📄 ${dist.map((t) => esc(t.name)).join(', ')}</button>` : ''}`;
+  else h += `${room ? '<button class="btn sm" id="l-edit">✏️ Modifier le plan</button>' : ''}<button class="btn sm" id="l-suivi">📋 Suivi${(() => { const a = classAlerts(c); return a.neg || a.pos ? ` <span class="pill ${a.neg ? 'red' : 'green'}">${a.neg + a.pos}</span>` : ''; })()}</button><button class="btn sm" id="l-jauge" title="Jauge de classe">🏆 ${gaugeLabel(c)}</button><button class="btn sm" id="l-class" title="Élèves de la classe">👥</button>${c.students.length ? '<button class="btn sm" id="l-roue" title="Tirer au sort un élève">🎡 Roue</button>' : ''}<button class="btn sm" id="l-chut" title="Mode calme : le silence fait apparaître un dessin">🤫 Chut</button>${dist.length ? `<button class="btn sm" id="l-dist" title="Distribuent les feuilles aujourd'hui">📄 ${dist.map((t) => esc(t.name)).join(', ')}</button>` : ''}`;
   h += '</div>';
   if (mode === 'tables') {
     h += tablesEditorHTML(room) + '</main>';
@@ -1111,6 +1160,7 @@ function bindLessonBar(c, room) {
   $('#l-class')?.addEventListener('click', () => go({ name: 'classe', c: c.id }));
   $('#l-dist')?.addEventListener('click', () => openDist(c));
   $('#l-roue')?.addEventListener('click', () => openWheel(c));
+  $('#l-chut')?.addEventListener('click', () => go({ name: 'chut', c: c.id, stage: 'setup' }));
   $('#l-add')?.addEventListener('click', () => go({ name: 'classe', c: c.id }));
   $('#l-newroom')?.addEventListener('click', () => go({ name: 'salle', r: null, back: { name: 'lesson', c: c.id } }));
 }
@@ -1232,6 +1282,258 @@ function openWheel(c) {
     };
     draw();
   });
+}
+/* ---------- Mode Chut (29/11/2026) : le calme fait apparaître un dessin pop, case par case ----------
+   Le micro mesure seulement le volume, sur l'appareil : rien n'est enregistré ni envoyé.
+   Réglages (durée, niveau, dessin, sensibilité) gardés sur l'appareil dans `maclasse-chut` (aucune donnée d'élève). */
+const CH_N = 36; // 6 × 6 cases
+const CH_LEVELS = [
+  { id: 'silence', label: '🤫 Silence', th: 32 },
+  { id: 'chuchote', label: '💬 Chuchotements', th: 45 },
+  { id: 'calme', label: '🙂 Calme', th: 57 },
+  { id: 'groupe', label: '👥 Travail de groupe', th: 69 },
+];
+const CH_TILE = ['#ff3d8b', '#ffd60a', '#22d3ee', '#a855f7', '#ff7a1a', '#2ec27e'];
+const INK = '#14112b';
+const OL = `stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+const f1 = (n) => Math.round(n * 10) / 10;
+function chBurst(cx, cy, n, r, col) {
+  let d = '';
+  for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n, b = a + Math.PI / n; d += `M${cx} ${cy}L${f1(cx + r * Math.cos(a))} ${f1(cy + r * Math.sin(a))}L${f1(cx + r * Math.cos(b))} ${f1(cy + r * Math.sin(b))}Z`; }
+  return `<path d="${d}" fill="${col}"/>`;
+}
+function chDots(id, col, size = 18, r = 3.2) {
+  return `<defs><pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="${col}"/></pattern></defs><rect width="400" height="400" fill="url(#${id})"/>`;
+}
+const chStar = (x, y, r, col) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${col}"/>`;
+function chWavy(cx, cy, r, amp, k) {
+  let d = '';
+  for (let i = 0; i <= 96; i++) { const a = i / 96 * 2 * Math.PI, rr = r + amp * Math.sin(k * a); d += (i ? 'L' : 'M') + f1(cx + rr * Math.cos(a)) + ' ' + f1(cy + rr * Math.sin(a)); }
+  return d + 'Z';
+}
+const chSprinkles = (list) => list.map(([x, y, a, c]) => `<rect x="${x - 9}" y="${y - 3.5}" width="18" height="7" rx="3.5" fill="${c}" stroke="${INK}" stroke-width="2.5" transform="rotate(${a} ${x} ${y})"/>`).join('');
+const CH_ARTS = [
+  { id: 'chat', name: 'Le chat cool', svg: () => `
+    <rect width="400" height="400" fill="#ff3d8b"/>${chBurst(200, 220, 18, 420, '#ff70ab')}${chDots('dchat', 'rgba(255,255,255,.25)')}
+    <g ${OL}>
+      <path d="M108 175L92 62L178 128Z" fill="#ff9f1c"/><path d="M292 175L308 62L222 128Z" fill="#ff9f1c"/>
+      <path d="M118 150L110 92L156 128Z" fill="#ffc2dc" stroke-width="4"/><path d="M282 150L290 92L244 128Z" fill="#ffc2dc" stroke-width="4"/>
+      <ellipse cx="200" cy="228" rx="124" ry="106" fill="#ff9f1c"/>
+      <path d="M140 140Q150 160 146 176M200 128V160M260 140Q250 160 254 176" fill="none" stroke="#e07800" stroke-width="6"/>
+      <rect x="104" y="180" width="86" height="58" rx="20" fill="${INK}"/><rect x="210" y="180" width="86" height="58" rx="20" fill="${INK}"/>
+      <path d="M190 196Q200 188 210 196" fill="none"/>
+      <path d="M190 268L210 268L200 280Z" fill="#ff5fa2" stroke-width="5"/>
+      <path d="M200 281Q200 300 180 298M200 281Q200 300 220 298" fill="none" stroke-width="5"/>
+      <path d="M96 262L40 252M98 280L44 290M304 262L360 252M302 280L356 290" fill="none" stroke-width="5"/>
+      <circle cx="252" cy="312" r="30" fill="#ff7ac6" stroke-width="5"/>
+    </g>
+    <path d="M120 192L142 192M226 192L248 192" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="262" cy="302" r="7" fill="#fff"/>` },
+  { id: 'fusee', name: 'La fusée', svg: () => `
+    <rect width="400" height="400" fill="#2b2d9e"/>${chDots('dfus', 'rgba(255,255,255,.12)', 22, 2.5)}
+    ${chStar(60, 70, 16, '#ffd60a')}${chStar(330, 330, 20, '#ffd60a')}${chStar(350, 60, 10, '#fff')}${chStar(80, 320, 11, '#fff')}${chStar(40, 200, 8, '#22d3ee')}
+    <g ${OL}><circle cx="320" cy="140" r="38" fill="#ff7a1a"/><ellipse cx="320" cy="140" rx="66" ry="16" fill="none" stroke="#ffd60a" stroke-width="7" transform="rotate(-18 320 140)"/></g>
+    <g ${OL} transform="rotate(32 200 210)">
+      <path d="M168 300Q200 400 232 300Z" fill="#ffb020"/><path d="M182 300Q200 360 218 300Z" fill="#fff04d" stroke-width="4"/>
+      <path d="M156 228L104 300L162 286Z" fill="#ff3b3b"/><path d="M244 228L296 300L238 286Z" fill="#ff3b3b"/>
+      <path d="M200 56C252 106 258 210 246 300L154 300C142 210 148 106 200 56Z" fill="#f6f6fb"/>
+      <path d="M200 56C226 80 240 110 246 140L154 140C160 110 174 80 200 56Z" fill="#ff3b3b"/>
+      <circle cx="200" cy="198" r="32" fill="#22d3ee"/><circle cx="200" cy="198" r="18" fill="#8cf0ff" stroke-width="4"/>
+      <path d="M200 300V262" stroke-width="5"/>
+    </g>
+    <circle cx="190" cy="190" r="6" fill="#fff"/>` },
+  { id: 'glace', name: 'La glace', svg: () => `
+    <rect width="400" height="400" fill="#22d3ee"/>${chDots('dgla', 'rgba(255,255,255,.4)', 20, 4)}
+    <g ${OL}>
+      <path d="M128 236L200 384L272 236Z" fill="#f5a742"/>
+      <path d="M150 260L230 350M180 244L250 314M220 240L262 290M250 252L170 350M222 246L150 314M180 242L138 280" fill="none" stroke-width="4"/>
+      <path d="M124 214Q130 250 146 236Q152 268 170 246Q180 276 198 250Q214 280 226 248Q242 272 252 238Q268 256 276 214Z" fill="#ff6fb5"/>
+      <circle cx="200" cy="200" r="76" fill="#ff6fb5"/>
+      <circle cx="200" cy="118" r="60" fill="#7cf0b5"/>
+      <path d="M182 50Q178 30 196 20" fill="none" stroke-width="5"/><circle cx="196" cy="62" r="18" fill="#ff3b3b"/>
+      <circle cx="176" cy="200" r="9" fill="${INK}" stroke="none"/><circle cx="224" cy="200" r="9" fill="${INK}" stroke="none"/>
+      <path d="M184 222Q200 238 216 222" fill="none" stroke-width="5"/>
+    </g>
+    <circle cx="160" cy="214" r="9" fill="#ffb3d6"/><circle cx="240" cy="214" r="9" fill="#ffb3d6"/><circle cx="190" cy="56" r="5" fill="#fff"/>
+    ${chSprinkles([[168, 98, 30, '#ffd60a'], [222, 92, -40, '#ff3d8b'], [200, 140, 80, '#a855f7'], [236, 128, 10, '#fff'], [166, 136, -20, '#22d3ee'], [160, 170, 50, '#ffd60a'], [248, 168, -60, '#7cf0b5']])}` },
+  { id: 'robot', name: 'Le robot', svg: () => `
+    <rect width="400" height="400" fill="#ffd60a"/>${chBurst(200, 190, 20, 420, '#ffb000')}
+    <g ${OL}>
+      <rect x="136" y="262" width="128" height="150" rx="20" fill="#5aa9ff"/>
+      <path d="M200 306C186 286 160 300 176 320L200 342L224 320C240 300 214 286 200 306Z" fill="#ff3b3b" stroke-width="5"/>
+      <path d="M200 112V70" fill="none"/><circle cx="200" cy="58" r="15" fill="#ff3b3b"/>
+      <rect x="92" y="160" width="26" height="60" rx="8" fill="#ff3d8b"/><rect x="282" y="160" width="26" height="60" rx="8" fill="#ff3d8b"/>
+      <rect x="112" y="110" width="176" height="156" rx="30" fill="#9ad0ff"/>
+      <circle cx="160" cy="176" r="28" fill="#fff"/><circle cx="240" cy="176" r="28" fill="#fff"/>
+      <circle cx="166" cy="180" r="12" fill="${INK}"/><circle cx="234" cy="180" r="12" fill="${INK}"/>
+      <rect x="152" y="222" width="96" height="26" rx="8" fill="#fff"/><path d="M176 222V248M200 222V248M224 222V248" stroke-width="4"/>
+    </g>
+    <circle cx="142" cy="218" r="9" fill="#ff9ccf"/><circle cx="258" cy="218" r="9" fill="#ff9ccf"/><circle cx="170" cy="174" r="4" fill="#fff"/><circle cx="238" cy="174" r="4" fill="#fff"/>` },
+  { id: 'donut', name: 'Le donut', svg: () => `
+    <rect width="400" height="400" fill="#8b5cf6"/>${chDots('ddon', 'rgba(255,255,255,.2)', 24, 5)}
+    <g ${OL}>
+      <circle cx="200" cy="206" r="138" fill="#f2b366"/>
+      <path d="${chWavy(200, 200, 112, 9, 9)}" fill="#ff5fa2"/>
+      <circle cx="200" cy="206" r="40" fill="#8b5cf6"/>
+      <circle cx="160" cy="276" r="9" fill="${INK}" stroke="none"/><circle cx="240" cy="276" r="9" fill="${INK}" stroke="none"/>
+      <path d="M182 290Q200 308 218 290" fill="none" stroke-width="5"/>
+    </g>
+    <path d="M118 150Q130 120 160 108" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+    ${chSprinkles([[150, 150, 20, '#ffd60a'], [250, 140, -30, '#22d3ee'], [290, 210, 70, '#fff'], [120, 220, -60, '#7cf0b5'], [200, 128, 0, '#fff'], [270, 262, 40, '#ffd60a'], [130, 262, -20, '#22d3ee'], [228, 166, 60, '#7cf0b5'], [168, 196, -80, '#ffd60a']])}` },
+  { id: 'pieuvre', name: 'La pieuvre', svg: () => `
+    <rect width="400" height="400" fill="#ff7a1a"/>${chBurst(200, 170, 16, 420, '#ff9a40')}
+    ${['M120 220Q80 300 40 290', 'M150 236Q140 330 90 360', 'M185 244Q190 340 160 400', 'M215 244Q210 340 240 400', 'M250 236Q260 330 310 360', 'M280 220Q320 300 360 290'].map((d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="44" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b44dff" stroke-width="30" stroke-linecap="round"/>`).join('')}
+    <g ${OL}>
+      <path d="M100 236C90 110 160 54 200 54C240 54 310 110 300 236Z" fill="#b44dff"/>
+      <circle cx="160" cy="168" r="32" fill="#fff"/><circle cx="240" cy="168" r="32" fill="#fff"/>
+      <circle cx="168" cy="174" r="14" fill="${INK}"/><circle cx="232" cy="174" r="14" fill="${INK}"/>
+      <path d="M180 212Q200 230 220 212" fill="none" stroke-width="5"/>
+      <circle cx="150" cy="100" r="12" fill="#e9a6ff" stroke-width="4"/><circle cx="250" cy="96" r="16" fill="#e9a6ff" stroke-width="4"/><circle cx="208" cy="78" r="8" fill="#e9a6ff" stroke-width="4"/>
+    </g>
+    <circle cx="174" cy="166" r="5" fill="#fff"/><circle cx="238" cy="166" r="5" fill="#fff"/><circle cx="132" cy="206" r="10" fill="#ff8ad8"/><circle cx="268" cy="206" r="10" fill="#ff8ad8"/>` },
+];
+const chArtSVG = (a) => `<svg viewBox="0 0 400 400" aria-hidden="true">${a.svg()}</svg>`;
+function chEyes(mood) {
+  const eye = (x) => {
+    if (mood === 'zen') return `<path d="M${x - 32} 62Q${x} 92 ${x + 32} 62" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`;
+    const r = mood === 'ok' ? 36 : 42, p = mood === 'warn' ? 9 : mood === 'loud' ? 17 : 15;
+    let s = `<circle cx="${x}" cy="62" r="${r}" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="${x}" cy="${mood === 'ok' ? 66 : 62}" r="${p}" fill="${INK}"/><circle cx="${x + 5}" cy="${mood === 'ok' ? 60 : 56}" r="4" fill="#fff"/>`;
+    if (mood === 'warn') s += `<path d="M${x - 30} 8Q${x} -4 ${x + 30} 8" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`;
+    if (mood === 'loud') s += `<path d="${x < 130 ? `M${x - 40} 4L${x + 34} 24` : `M${x + 40} 4L${x - 34} 24`}" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`;
+    return s;
+  };
+  return `<svg viewBox="0 -8 260 120" aria-hidden="true">${eye(75)}${eye(185)}${mood === 'zen' ? '<text x="236" y="26" fill="#fff" font-size="26" font-weight="900">z</text><text x="250" y="6" fill="#fff" font-size="18" font-weight="900">z</text>' : ''}</svg>`;
+}
+/* réglages sur l'appareil (pas de données d'élèves) */
+const CH_PREF = 'maclasse-chut';
+function chPrefs() {
+  let p = {}; try { p = JSON.parse(localStorage.getItem(CH_PREF) || '{}') || {}; } catch (e) { p = {}; }
+  return { min: p.min || 20, lvl: CH_LEVELS.some((l) => l.id === p.lvl) ? p.lvl : 'calme', art: p.art || 'random', adj: Number(p.adj) || 0 };
+}
+function chSavePrefs(p) { try { localStorage.setItem(CH_PREF, JSON.stringify(p)); } catch (e) { /* rien */ } }
+/* micro : seulement le volume, calculé sur l'appareil */
+const CH = { mic: null, raf: 0, run: null, p: null, lockDue: false, wake: null };
+async function chMicStart() {
+  if (CH.mic) return CH.mic;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const an = ctx.createAnalyser(); an.fftSize = 2048;
+  ctx.createMediaStreamSource(stream).connect(an);
+  CH.mic = { stream, ctx, an, buf: new Float32Array(an.fftSize), v: 0 };
+  if (!CH.raf) CH.raf = requestAnimationFrame(chTick);
+  return CH.mic;
+}
+function chLevel() {
+  const m = CH.mic; if (!m) return 0;
+  m.an.getFloatTimeDomainData(m.buf);
+  let s = 0; for (let i = 0; i < m.buf.length; i++) s += m.buf[i] * m.buf[i];
+  const db = 20 * Math.log10(Math.sqrt(s / m.buf.length) + 1e-9); // de -75 dB (très calme) à -10 dB (très fort)
+  const v = Math.max(0, Math.min(100, (db + 75) * 100 / 65 + (CH.p?.adj || 0)));
+  m.v = v > m.v ? m.v * 0.6 + v * 0.4 : m.v * 0.94 + v * 0.06;
+  return m.v;
+}
+const chTh = () => CH_LEVELS.find((l) => l.id === CH.p.lvl).th;
+function chStop() {
+  cancelAnimationFrame(CH.raf); CH.raf = 0;
+  if (CH.mic) { CH.mic.stream.getTracks().forEach((t) => t.stop()); CH.mic.ctx.close().catch(() => {}); }
+  CH.mic = null; CH.run = null;
+  CH.wake?.release?.().catch(() => {}); CH.wake = null;
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+}
+const chActive = () => !!(CH.run && !CH.run.done);
+function chTick(ts) {
+  CH.raf = requestAnimationFrame(chTick);
+  const v = chLevel(), th = chTh();
+  const m = $('#ch-meter'); if (m) m.style.width = v.toFixed(1) + '%';
+  const r = CH.run; if (!r || r.done) return;
+  const dt = Math.min(0.25, (ts - (r.last || ts)) / 1000); r.last = ts;
+  if (v > th) { r.over += dt; r.under = 0; } else { r.under += dt; r.over = Math.max(0, r.over - dt * 0.5); }
+  if (!r.loud && r.over > 0.6) { r.loud = true; r.wakes++; }
+  if (r.loud && r.under > 1.5) { r.loud = false; r.over = 0; }
+  if (!r.paused && !r.loud) r.calm += dt;
+  const mood = r.paused ? 'zen' : r.loud ? 'loud' : v > th * 0.82 ? 'warn' : v < th * 0.55 ? 'zen' : 'ok';
+  if (mood !== r.mood) { r.mood = mood; const e = $('#ch-eyes-svg'); if (e) e.innerHTML = chEyes(mood); $('#ch-run')?.classList.toggle('loud', mood === 'loud'); }
+  const need = r.min * 60, n = Math.min(CH_N, Math.floor(r.calm / need * CH_N));
+  while (r.shown < n) { $(`#ch-t${r.order[r.shown]}`)?.classList.add('gone'); r.shown++; }
+  if (ts - (r.txt || 0) > 300) {
+    r.txt = ts;
+    const left = Math.max(0, Math.ceil(need - r.calm)), el = $('#ch-left');
+    if (el) el.textContent = r.paused ? '⏸ En pause' : `⏳ Encore ${Math.floor(left / 60)}:${pad(left % 60)} de calme`;
+    const pc = $('#ch-pc'); if (pc) pc.textContent = `${r.shown} / ${CH_N}`;
+  }
+  if (r.calm >= need) { r.done = true; chDone(); }
+}
+function chDone() {
+  const r = CH.run, c = cls(view.c);
+  $('#ch-run')?.classList.remove('loud');
+  $$('.ch-tiles i').forEach((t) => t.classList.add('gone'));
+  const e = $('#ch-eyes-svg'); if (e) e.innerHTML = chEyes('zen');
+  if (CH.mic) { CH.mic.stream.getTracks().forEach((t) => t.stop()); CH.mic.ctx.close().catch(() => {}); CH.mic = null; }
+  const conf = Array.from({ length: 50 }, () => `<i class="ch-conf" style="left:${Math.random() * 100}%;background:${CH_TILE[Math.floor(Math.random() * CH_TILE.length)]};animation-duration:${(2.5 + Math.random() * 3).toFixed(1)}s;animation-delay:${(Math.random() * 3).toFixed(1)}s"></i>`).join('');
+  const d = document.createElement('div'); d.className = 'ch-done';
+  d.innerHTML = `${conf}<div class="ch-bravo">BRAVO !</div>`;
+  $('#ch-run')?.appendChild(d);
+  const btns = $('.ch-foot .ch-btns'); if (btns) btns.innerHTML = `${c ? '<button id="ch-bonus">🏆 +3 à la jauge</button>' : ''}<button id="ch-again">🔁 Rejouer</button><button id="ch-quit2">✕ Fin</button>`;
+  $('#ch-meter')?.parentElement.remove();
+  const left = $('#ch-left'); if (left) left.textContent = r.wakes ? `🎉 Dessin complet ! (${r.wakes} « chut »)` : '🎉 Dessin complet, sans un seul « chut » !';
+  $('#ch-pc') && ($('#ch-pc').textContent = `${CH_N} / ${CH_N}`);
+  $('#ch-bonus')?.addEventListener('click', (ev) => { const g = gaugeOf(c).g; g.bonus.push({ t: Date.now(), n: 3 }); save(); ev.target.disabled = true; ev.target.textContent = '✔ +3 ajoutés'; });
+  $('#ch-again').onclick = () => { chStop(); view.stage = 'setup'; render(); };
+  $('#ch-quit2').onclick = chQuit;
+}
+function chQuit() {
+  chStop();
+  if (CH.lockDue) { CH.lockDue = false; return lock(); }
+  view.stage = 'setup'; render();
+}
+function renderChut() {
+  const c = cls(view.c);
+  const back = () => go(c ? { name: 'lesson', c: c.id, r: c.lastRoom || S.rooms[0]?.id || '' } : { name: 'home' });
+  CH.p = CH.p || chPrefs();
+  const p = CH.p;
+  if (view.stage === 'run' && CH.run) {
+    const r = CH.run, art = CH_ARTS.find((a) => a.id === r.art) || CH_ARTS[0];
+    app.innerHTML = `<div class="ch-run" id="ch-run">
+      <div class="ch-eyes"><div id="ch-eyes-svg" style="height:100%">${chEyes('ok')}</div><div class="ch-bub">CHUUUT !</div></div>
+      <div class="ch-art">${chArtSVG(art)}<div class="ch-tiles">${Array.from({ length: CH_N }, (_, i) => `<i id="ch-t${i}" style="background:${CH_TILE[(i * 5 + Math.floor(i / 6) * 2) % CH_TILE.length]}">${i % 7 === 3 ? '★' : ''}</i>`).join('')}</div></div>
+      <div class="ch-foot"><div class="ch-info"><span id="ch-left"></span><span id="ch-pc"></span></div>
+        <div class="ch-meter"><i id="ch-meter"></i><b style="left:${chTh()}%"></b></div>
+        <div class="ch-btns"><button id="ch-pause">${r.paused ? '▶ Reprendre' : '⏸ Pause'}</button><button id="ch-full">⛶ Plein écran</button><button id="ch-quit">✕ Arrêter</button></div></div></div>`;
+    r.mood = ''; r.shown = 0;
+    $('#ch-pause').onclick = (e) => { r.paused = !r.paused; e.target.textContent = r.paused ? '▶ Reprendre' : '⏸ Pause'; };
+    $('#ch-full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => toast('Plein écran impossible sur cet appareil.')); };
+    $('#ch-quit').onclick = () => { if (r.calm < 5 || confirm('Arrêter ? Le dessin ne sera pas fini.')) chQuit(); };
+    return;
+  }
+  view.stage = 'setup';
+  const lvlBtns = CH_LEVELS.map((l) => `<button class="${p.lvl === l.id ? 'on' : ''}" data-chl="${l.id}">${l.label}</button>`).join('');
+  let h = bar('🤫 Chut' + (c ? ' · ' + esc(c.name) : ''), back) + `<main class="wrap">
+    <p class="muted">Le calme fait apparaître un dessin surprise, case par case. Quand ça devient trop bruyant, les yeux se fâchent et le dessin s'arrête.</p>
+    <label class="f"><span>Durée de calme pour finir le dessin : <b id="ch-minv">${p.min} min</b></span><input type="range" id="ch-min" min="2" max="60" step="1" value="${p.min}"></label>
+    <h3>Niveau sonore attendu</h3><div class="seg" style="flex-wrap:wrap">${lvlBtns}</div>
+    <h3>Le dessin</h3><div class="ch-arts"><button class="sur${p.art === 'random' ? ' on' : ''}" data-cha="random" title="Surprise">?</button>${CH_ARTS.map((a) => `<button class="${p.art === a.id ? 'on' : ''}" data-cha="${a.id}" title="${a.name}">${chArtSVG(a)}</button>`).join('')}</div>
+    <div class="box"><b>🎤 Micro</b>
+      <div class="ch-meter"><i id="ch-meter"></i><b id="ch-thm" style="left:${chTh()}%"></b></div>
+      <div class="row"><button class="btn sm" id="ch-test">${CH.mic ? '✔ Micro actif' : 'Tester le micro'}</button><span class="small muted">Le trait noir = limite à ne pas dépasser. Parle normalement pour voir.</span></div>
+      <label class="f"><span>Sensibilité du micro : <b id="ch-adjv">${p.adj > 0 ? '+' : ''}${p.adj}</b></span><input type="range" id="ch-adj" min="-20" max="20" step="1" value="${p.adj}"></label>
+      <p class="small muted">Le micro mesure seulement le volume, sur cet appareil. Rien n'est enregistré ni envoyé.</p></div>
+    <div class="row center"><button class="btn primary ch-go" id="ch-go">C'est parti !</button></div></main>`;
+  mount(h, () => { chStop(); back(); });
+  const sv = () => chSavePrefs(p);
+  $('#ch-min').oninput = (e) => { p.min = Number(e.target.value); $('#ch-minv').textContent = p.min + ' min'; sv(); };
+  $('#ch-adj').oninput = (e) => { p.adj = Number(e.target.value); $('#ch-adjv').textContent = (p.adj > 0 ? '+' : '') + p.adj; sv(); };
+  $$('[data-chl]').forEach((b) => { b.onclick = () => { p.lvl = b.dataset.chl; sv(); $$('[data-chl]').forEach((x) => x.classList.toggle('on', x === b)); $('#ch-thm').style.left = chTh() + '%'; }; });
+  $$('[data-cha]').forEach((b) => { b.onclick = () => { p.art = b.dataset.cha; sv(); $$('[data-cha]').forEach((x) => x.classList.toggle('on', x === b)); }; });
+  const micErr = () => toast('Micro inaccessible : autorise le micro pour ce site dans les réglages du navigateur.', null, null, 8000);
+  $('#ch-test').onclick = async (e) => { try { await chMicStart(); e.target.textContent = '✔ Micro actif'; } catch (err) { micErr(); } };
+  $('#ch-go').onclick = async () => {
+    try { await chMicStart(); } catch (err) { return micErr(); }
+    const order = Array.from({ length: CH_N }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    CH.run = { art: p.art === 'random' ? CH_ARTS[Math.floor(Math.random() * CH_ARTS.length)].id : p.art, min: p.min, calm: 0, over: 0, under: 0, loud: false, wakes: 0, paused: false, order, shown: 0, mood: '' };
+    CH.lockDue = false;
+    try { CH.wake = await navigator.wakeLock?.request('screen'); } catch (err) { CH.wake = null; }
+    view.stage = 'run'; render();
+  };
 }
 /** Motifs pour lesquels l'appli demande une précision à la saisie (demandé le 20/11/2026 pour « Attitude ») */
 const NOTE_ASK = ['att'];
