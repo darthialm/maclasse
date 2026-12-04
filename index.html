@@ -308,7 +308,7 @@ table.t tr.click { cursor: pointer; }
    Toutes les données restent sur l'appareil, chiffrées (AES-GCM) avec une clé
    protégée par le code du professeur (PBKDF2). Rien n'est envoyé sur internet.
    ========================================================= */
-const APP_VERSION = '2026-11-29.2';
+const APP_VERSION = '2026-12-04.1';
 const LS_KEYS = 'maclasse-cles', LS_DATA = 'maclasse-donnees', LS_TRY = 'maclasse-essais';
 const DAY = 864e5;
 const $ = (s, r = document) => r.querySelector(s);
@@ -562,6 +562,36 @@ function openDist(c) {
       const j = c.dist.ids.indexOf(v); if (j >= 0 && j !== i) c.dist.ids[j] = c.dist.ids[i]; // échange si déjà choisi
       c.dist.ids[i] = v; done();
     }; });
+  });
+}
+/** Sanctions de la semaine dernière (lundi → dimanche) : palier de remarques atteint (travail / mise en garde / observation)
+    ou fait grave. Calculé à partir des remarques, que ce soit coché « Fait » ou non. (demandé le 04/12/2026) */
+function lastWeekSanctions(c, now = Date.now()) {
+  const b = weekStart(now), a = weekStart(b - DAY), rank = { obs: 3, garde: 2, travail: 1 };
+  const out = [];
+  for (const t of c.students) {
+    const lvl = negSteps(t)[a] || null;
+    const evs = S.events.filter((e) => e.s === t.id && e.t >= a && e.t < b).sort((x, y) => x.t - y.t);
+    const graves = evs.filter((e) => motif(e.m).kind === 'grave');
+    if (!lvl && !graves.length) continue;
+    const negs = evs.filter((e) => motif(e.m).kind === 'neg' && !isAmenEvent(t, e));
+    out.push({ t, lvl, negs, graves, score: graves.length * 10 + (rank[lvl] || 0) });
+  }
+  return out.sort((x, y) => y.score - x.score || byName(x.t, y.t));
+}
+function sanctionRowsHTML(list) {
+  const ev = (e) => `${motif(e.m).icon} ${esc(motif(e.m).label)} <span class="muted">${dShort(e.t)}</span>${e.n ? ` <span class="muted">— ${esc(e.n)}</span>` : ''}`;
+  return list.map((r) => `<div class="alert red"><div class="txt"><b>${esc(r.t.name)}</b> <b>${r.lvl ? LVL[r.lvl] : ''}${r.lvl && r.graves.length ? ' + ' : ''}${r.graves.length ? '🔴 fait grave' : ''}</b><br>
+    <span class="small">${[...r.graves, ...(r.lvl ? r.negs : [])].map(ev).join(' · ')}</span></div>
+    <div class="acts"><button class="btn sm" data-lwopen="${r.t.id}">Sa fiche ›</button></div></div>`).join('');
+}
+function openLastWeek(c) {
+  const list = lastWeekSanctions(c), a = weekStart(weekStart() - DAY);
+  openSheet(`<div class="sheet-h"><div><b>⏮ Sanctions de la semaine dernière</b><div class="small muted">Du ${dShort(a)} au ${dShort(a + 6 * DAY)} · ${esc(c.name)}</div></div><button class="ib" id="lw-x" aria-label="Fermer">✕</button></div>
+    ${list.length ? sanctionRowsHTML(list) : '<p class="muted">Personne n\'a eu de sanction la semaine dernière. 🎉</p>'}
+    <p class="small muted">Utile pour vérifier les travaux en plus à rendre. Compté d'après les remarques notées, même si tu n'as pas encore coché « Fait ».</p>`, (o) => {
+    $('#lw-x', o).onclick = closeSheet;
+    $$('[data-lwopen]', o).forEach((btn) => { btn.onclick = () => go({ name: 'eleve', c: c.id, s: btn.dataset.lwopen, back: { ...view } }); });
   });
 }
 function classAlerts(c) { let neg = 0, pos = 0; for (const t of c.students) { const s = status(t); if (s.negAlert) neg++; if (s.posAlert) pos++; } return { neg, pos }; }
@@ -1104,7 +1134,7 @@ function renderLesson() {
   let h = bar(esc(c.name), () => go({ name: 'home' })) + `<main class="wrap wide${mode ? ' edit' : ''}">`;
   h += `<div class="subbar"><select id="l-room" aria-label="Salle">${S.rooms.map((r) => `<option value="${r.id}"${room && r.id === room.id ? ' selected' : ''}>🏫 ${esc(r.name)}</option>`).join('')}<option value=""${room ? '' : ' selected'}>☰ Liste (sans plan)</option></select>`;
   if (mode) h += `<div class="seg"><button class="${mode === 'eleves' ? 'on' : ''}" data-mode="eleves">👥 Placer les élèves</button><button class="${mode === 'tables' ? 'on' : ''}" data-mode="tables">🪑 Bouger les tables</button></div><button class="btn sm primary" id="l-done">✔ Terminé</button>`;
-  else h += `${room ? '<button class="btn sm" id="l-edit">✏️ Modifier le plan</button>' : ''}<button class="btn sm" id="l-suivi">📋 Suivi${(() => { const a = classAlerts(c); return a.neg || a.pos ? ` <span class="pill ${a.neg ? 'red' : 'green'}">${a.neg + a.pos}</span>` : ''; })()}</button><button class="btn sm" id="l-jauge" title="Jauge de classe">🏆 ${gaugeLabel(c)}</button><button class="btn sm" id="l-class" title="Élèves de la classe">👥</button>${c.students.length ? '<button class="btn sm" id="l-roue" title="Tirer au sort un élève">🎡 Roue</button>' : ''}<button class="btn sm" id="l-chut" title="Mode calme : le silence fait apparaître un dessin">🤫 Chut</button>${dist.length ? `<button class="btn sm" id="l-dist" title="Distribuent les feuilles aujourd'hui">📄 ${dist.map((t) => esc(t.name)).join(', ')}</button>` : ''}`;
+  else h += `${room ? '<button class="btn sm" id="l-edit">✏️ Modifier le plan</button>' : ''}<button class="btn sm" id="l-suivi">📋 Suivi${(() => { const a = classAlerts(c); return a.neg || a.pos ? ` <span class="pill ${a.neg ? 'red' : 'green'}">${a.neg + a.pos}</span>` : ''; })()}</button>${(() => { const n = lastWeekSanctions(c).length; return n ? `<button class="btn sm" id="l-lw" title="Sanctions de la semaine dernière">⏮ Sem. dernière <span class="pill red">${n}</span></button>` : ''; })()}<button class="btn sm" id="l-jauge" title="Jauge de classe">🏆 ${gaugeLabel(c)}</button><button class="btn sm" id="l-class" title="Élèves de la classe">👥</button>${c.students.length ? '<button class="btn sm" id="l-roue" title="Tirer au sort un élève">🎡 Roue</button>' : ''}<button class="btn sm" id="l-chut" title="Mode calme : le silence fait apparaître un dessin">🤫 Chut</button>${dist.length ? `<button class="btn sm" id="l-dist" title="Distribuent les feuilles aujourd'hui">📄 ${dist.map((t) => esc(t.name)).join(', ')}</button>` : ''}`;
   h += '</div>';
   if (mode === 'tables') {
     h += tablesEditorHTML(room) + '</main>';
@@ -1160,6 +1190,7 @@ function bindLessonBar(c, room) {
   $('#l-class')?.addEventListener('click', () => go({ name: 'classe', c: c.id }));
   $('#l-dist')?.addEventListener('click', () => openDist(c));
   $('#l-roue')?.addEventListener('click', () => openWheel(c));
+  $('#l-lw')?.addEventListener('click', () => openLastWeek(c));
   $('#l-chut')?.addEventListener('click', () => go({ name: 'chut', c: c.id, stage: 'setup' }));
   $('#l-add')?.addEventListener('click', () => go({ name: 'classe', c: c.id }));
   $('#l-newroom')?.addEventListener('click', () => go({ name: 'salle', r: null, back: { name: 'lesson', c: c.id } }));
@@ -1761,6 +1792,8 @@ function renderSuivi() {
   let h = bar('Suivi · ' + esc(c.name), () => go({ name: 'lesson', c: c.id, r: c.lastRoom || '' })) + '<main class="wrap">';
   h += '<h2>🔴 Remarques : à faire</h2><p class="small muted">À chaque palier, un travail en plus. 1re fois : rien d\'autre. Encore la semaine suivante : mise en garde. Encore plus tard, ou après une mise en garde : observation École Directe (puis on repart de zéro).</p>' + (neg.length ? neg.map((r) => alertRow(r, 'neg')).join('') : `<p class="muted small">Personne n'a atteint le palier (${S.settings.neg} remarques dans la semaine, ou un fait grave).</p>`);
   h += '<h2>🟢 Encouragements à saisir</h2>' + (pos.length ? pos.map((r) => alertRow(r, 'pos')).join('') : `<p class="muted small">Personne n'a encore atteint le palier (${S.settings.pos} positifs sur ${posWin()}${c.students.some((t) => t.amen) ? `, ${S.settings.posAmen} avec aménagements` : ''}).</p>`);
+  const lw = lastWeekSanctions(c);
+  if (lw.length) h += `<h2>⏮ Sanctions de la semaine dernière</h2><p class="small muted">Pour vérifier les travaux en plus à rendre.</p>${sanctionRowsHTML(lw)}`;
   if (valor.length) h += `<h2>✨ À valoriser</h2><p class="small muted">Élèves avec aménagements sans positif depuis ${S.settings.valorDays} jours : cherche une occasion de les encourager.</p><div class="chips">${valor.map((r) => `<button class="chip" data-open="${r.t.id}">${esc(r.t.name)}</button>`).join('')}</div>`;
   if (invisible.length) h += `<h2>👀 Pas vus depuis ${S.settings.invisibleDays} jours</h2><p class="small muted">Ni positif ni remarque : ce sont souvent les élèves discrets.</p><div class="chips">${invisible.map((r) => `<button class="chip" data-open="${r.t.id}">${esc(r.t.name)}</button>`).join('')}</div>`;
   h += `<h2>Cette semaine</h2><div class="box"><b>${plural(wPos, 'positif')}</b> · <b>${plural(wNeg, 'remarque')}</b> (faits graves compris)<div class="balance">${wPos + wNeg ? `<i class="bp" style="width:${wPos / (wPos + wNeg) * 100}%"></i><i class="bn" style="width:${wNeg / (wPos + wNeg) * 100}%"></i>` : ''}</div><span class="small muted">Repère : viser nettement plus de positif que de remarques.</span></div>`;
@@ -1772,7 +1805,7 @@ function renderSuivi() {
   $$('[data-copy]').forEach((b) => { b.onclick = () => copyText(edText(stu(b.dataset.copy), b.dataset.type), b); });
   $$('[data-done]').forEach((b) => { b.onclick = () => markDone(stu(b.dataset.done), b.dataset.type); });
   $$('[data-mail]').forEach((b) => { b.onclick = () => openMail(stu(b.dataset.mail), b.dataset.type); });
-  $$('[data-open]').forEach((b) => { b.onclick = () => go({ name: 'eleve', c: c.id, s: b.dataset.open, back: { name: 'suivi', c: c.id } }); });
+  $$('[data-open], [data-lwopen]').forEach((b) => { b.onclick = () => go({ name: 'eleve', c: c.id, s: b.dataset.open || b.dataset.lwopen, back: { name: 'suivi', c: c.id } }); });
 }
 
 /* ----- Fiche élève ----- */
