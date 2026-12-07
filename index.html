@@ -175,7 +175,13 @@ body:has(.multibar) #toast { bottom: 150px; }
 .wh-box svg { display: block; width: 100%; height: auto; }
 .wh-box text { font-weight: 650; fill: #1f2a24; }
 #wh-rot { transform-origin: 0 0; transform-box: view-box; }
-.wh-res { text-align: center; font-size: 1.6rem; font-weight: 800; min-height: 2.2rem; margin: 4px 0; }
+.wh-res { text-align: center; font-size: 1.6rem; font-weight: 800; min-height: 2.6rem; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.wh-res .wh-pick { font-size: 1.25rem; font-weight: 800; padding: 6px 16px; background: var(--accent-soft); border-color: var(--accent); animation: wh-in .35s cubic-bezier(.3,1.6,.5,1); }
+.wh-dots { color: var(--muted); }
+@keyframes wh-in { from { transform: scale(.3); opacity: 0; } }
+.wh-n { display: inline-flex; align-items: center; gap: 6px; }
+.wh-n .btn { min-width: 44px; padding: 8px 0; font-size: 1.2rem; }
+.wh-n b { min-width: 74px; text-align: center; }
 .wh-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
 .wh-acts .btn.big { font-size: 1.15rem; padding: 12px 28px; }
 .chip.off { opacity: .5; text-decoration: line-through; border-style: dashed; }
@@ -308,7 +314,7 @@ table.t tr.click { cursor: pointer; }
    Toutes les données restent sur l'appareil, chiffrées (AES-GCM) avec une clé
    protégée par le code du professeur (PBKDF2). Rien n'est envoyé sur internet.
    ========================================================= */
-const APP_VERSION = '2026-12-04.1';
+const APP_VERSION = '2026-12-07.1';
 const LS_KEYS = 'maclasse-cles', LS_DATA = 'maclasse-donnees', LS_TRY = 'maclasse-essais';
 const DAY = 864e5;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1220,12 +1226,13 @@ const WHEEL = {};
 const WH_COLORS = ['#cfe6d8', '#f6dcb4', '#cddcf3', '#f3cfcb', '#e6dcf3', '#f3ecb8', '#c9e8e6', '#ead8c8'];
 function wheelState(c) {
   const day = new Date().toDateString();
-  if (!WHEEL[c.id] || WHEEL[c.id].day !== day) WHEEL[c.id] = { day, mode: 'classe', abs: new Set(), pick: new Set(), out: new Set(), rot: 0, last: null };
+  if (!WHEEL[c.id] || WHEEL[c.id].day !== day) WHEEL[c.id] = { day, mode: 'classe', abs: new Set(), pick: new Set(), out: new Set(), rot: 0, drawn: [], n: 1, round: false };
   return WHEEL[c.id];
 }
+/** Élèves dans la roue. Pendant un tirage de plusieurs élèves (`round`), ceux déjà tirés sortent de la roue. */
 function wheelPool(c, w) {
   const ok = w.mode === 'classe' ? (t) => !w.abs.has(t.id) && !w.out.has(t.id) : (t) => w.pick.has(t.id);
-  return c.students.filter(ok).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  return c.students.filter((t) => ok(t) && !(w.round && w.drawn.includes(t.id))).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
 function wheelSVG(pool, rot) {
   const n = pool.length, R = 100;
@@ -1254,14 +1261,19 @@ function openWheel(c) {
     <div class="wh-top"><div class="seg"><button data-whm="classe">👥 Toute la classe</button><button data-whm="choix">☑️ Je choisis</button></div><span class="small muted" id="wh-count"></span></div>
     <div class="wh-box" id="wh-box"></div>
     <div class="wh-res" id="wh-res" aria-live="polite"></div>
-    <div class="wh-acts"><button class="btn primary big" id="wh-spin">🎲 Tourner</button><button class="btn sm" id="wh-note" hidden>📝 Noter</button><button class="btn sm" id="wh-out" hidden>✕ Enlever de la roue</button></div>
+    <div class="wh-acts"><div class="wh-n" aria-label="Nombre d'élèves à tirer"><button class="btn" id="wh-minus" aria-label="Moins">−</button><b id="wh-nv"></b><button class="btn" id="wh-plus" aria-label="Plus">＋</button></div><button class="btn primary big" id="wh-spin">🎲 Tourner</button><button class="btn sm" id="wh-out" hidden>✕ Enlever de la roue</button></div>
     <h3 id="wh-help"></h3>
     <div class="chips">${studs.map((t) => `<button class="chip" data-wh="${t.id}">${esc(t.name)}</button>`).join('')}</div>
     <div class="row" id="wh-tools" style="margin-top:8px"></div>`, (o) => {
-    const last = () => c.students.find((t) => t.id === w.last);
-    const draw = () => {
+    const drawnStuds = () => w.drawn.map((id) => c.students.find((t) => t.id === id)).filter(Boolean);
+    const showRes = (more) => {
+      const l = drawnStuds();
+      $('#wh-res', o).innerHTML = l.length || more ? `${l.map((t) => `<button class="chip wh-pick" data-whr="${t.id}" title="Noter">${l.length > 1 ? '' : '👉 '}${esc(t.name)}</button>`).join('')}${more ? '<span class="wh-dots">…</span>' : ''}` : '';
+      $$('[data-whr]', o).forEach((b) => { b.onclick = () => { if (!spinning) openStudent(c, c.students.find((t) => t.id === b.dataset.whr)); }; });
+    };
+    const draw = (keepWheel) => { // keepWheel : la roue reste comme elle est (arrêtée sur le dernier tiré)
       const pool = wheelPool(c, w);
-      $('#wh-box', o).innerHTML = wheelSVG(pool, w.rot);
+      if (!keepWheel) $('#wh-box', o).innerHTML = wheelSVG(pool, w.rot);
       $$('[data-whm]', o).forEach((b) => b.classList.toggle('on', b.dataset.whm === w.mode));
       $$('[data-wh]', o).forEach((b) => {
         const id = b.dataset.wh;
@@ -1275,17 +1287,24 @@ function openWheel(c) {
       $('#wh-tools', o).innerHTML = w.mode === 'classe'
         ? (w.out.size ? `<button class="btn sm" id="wh-reset">↺ Remettre les élèves déjà tirés (${w.out.size})</button>` : '') + (nAbs ? `<span class="small muted">${nAbs} absent${nAbs > 1 ? 's' : ''}</span>` : '')
         : '<button class="btn sm" id="wh-all">Tout cocher</button><button class="btn sm" id="wh-none">Tout décocher</button>';
-      $('#wh-spin', o).disabled = !pool.length;
-      const l = last(), inPool = l && pool.some((t) => t.id === l.id);
-      $('#wh-res', o).textContent = l ? '👉 ' + l.name : '';
-      $('#wh-note', o).hidden = !l;
-      $('#wh-out', o).hidden = !inPool;
+      $('#wh-spin', o).disabled = !pool.length || spinning;
+      const nEff = Math.max(1, Math.min(w.n, pool.length || 1));
+      $('#wh-nv', o).textContent = `${nEff} élève${nEff > 1 ? 's' : ''}`;
+      $('#wh-minus', o).disabled = spinning || nEff <= 1; $('#wh-plus', o).disabled = spinning || nEff >= pool.length;
+      if (!spinning) {
+        showRes(false);
+        const inPool = drawnStuds().some((t) => pool.some((p) => p.id === t.id));
+        $('#wh-out', o).hidden = !inPool;
+        $('#wh-out', o).textContent = w.drawn.length > 1 ? '✕ Les enlever de la roue' : '✕ Enlever de la roue';
+      }
       $('#wh-reset', o)?.addEventListener('click', () => { w.out.clear(); draw(); });
       $('#wh-all', o)?.addEventListener('click', () => { c.students.forEach((t) => w.pick.add(t.id)); draw(); });
       $('#wh-none', o)?.addEventListener('click', () => { w.pick.clear(); draw(); });
     };
     $('#sh-x', o).onclick = closeSheet;
-    $$('[data-whm]', o).forEach((b) => { b.onclick = () => { if (spinning) return; w.mode = b.dataset.whm; w.last = null; draw(); }; });
+    $$('[data-whm]', o).forEach((b) => { b.onclick = () => { if (spinning) return; w.mode = b.dataset.whm; w.drawn = []; draw(); }; });
+    $('#wh-minus', o).onclick = () => { if (spinning) return; w.n = Math.max(1, Math.min(w.n, wheelPool(c, w).length) - 1); draw(); };
+    $('#wh-plus', o).onclick = () => { if (spinning) return; w.n = Math.min(wheelPool(c, w).length || 1, w.n + 1); draw(); };
     $$('[data-wh]', o).forEach((b) => { b.onclick = () => {
       if (spinning) return;
       const id = b.dataset.wh;
@@ -1293,23 +1312,38 @@ function openWheel(c) {
       else if (w.pick.has(id)) w.pick.delete(id); else w.pick.add(id);
       draw();
     }; });
-    $('#wh-out', o).onclick = () => { const l = last(); if (!l || spinning) return; if (w.mode === 'classe') w.out.add(l.id); else w.pick.delete(l.id); draw(); };
-    $('#wh-note', o).onclick = () => { const l = last(); if (l && !spinning) openStudent(c, l); };
-    $('#wh-spin', o).onclick = () => {
-      const pool = wheelPool(c, w); if (!pool.length || spinning) return;
+    $('#wh-out', o).onclick = () => { if (spinning) return; for (const id of w.drawn) { if (w.mode === 'classe') w.out.add(id); else w.pick.delete(id); } draw(); };
+    // Un tour de roue par élève : chaque élève tiré sort de la roue jusqu'à la fin du tirage (pas deux fois le même).
+    const spinOnce = (k, total) => {
+      const pool = wheelPool(c, w);
+      if (!pool.length || !document.body.contains(o)) { w.round = false; spinning = false; return draw(); }
+      $('#wh-box', o).innerHTML = wheelSVG(pool, w.rot);
       const r = new Uint32Array(2); crypto.getRandomValues(r);
       const i = r[0] % pool.length, a = 360 / pool.length;
       const jit = ((r[1] / 4294967296) - 0.5) * a * 0.7;
       const want = (((-(i + 0.5) * a - jit) % 360) + 360) % 360;
       const cur = ((w.rot % 360) + 360) % 360;
       const slow = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      w.rot += (slow ? 360 * 5 : 360) + ((want - cur + 360) % 360);
-      w.last = null; spinning = true;
-      $('#wh-res', o).textContent = '…'; $('#wh-note', o).hidden = true; $('#wh-out', o).hidden = true; $('#wh-spin', o).disabled = true;
-      const g = $('#wh-rot', o), ms = slow ? 4200 : 900;
+      const first = k === 0, ms = !slow ? 800 : first ? (total > 1 ? 3200 : 4200) : total > 5 ? 1300 : 2000;
+      w.rot += (slow ? 360 * (first ? 5 : 2) : 360) + ((want - cur + 360) % 360);
+      const g = $('#wh-rot', o);
       g.style.transition = `transform ${ms}ms cubic-bezier(.15,.7,.2,1)`;
       requestAnimationFrame(() => { g.style.transform = `rotate(${w.rot}deg)`; });
-      setTimeout(() => { spinning = false; w.last = pool[i].id; if (document.body.contains(o)) draw(); }, ms + 80);
+      setTimeout(() => {
+        if (!document.body.contains(o)) { w.round = false; spinning = false; return; }
+        w.drawn.push(pool[i].id);
+        const end = k + 1 >= total || pool.length <= 1;
+        showRes(!end);
+        if (end) { w.round = false; spinning = false; draw(true); }
+        else setTimeout(() => spinOnce(k + 1, total), 450);
+      }, ms + 80);
+    };
+    $('#wh-spin', o).onclick = () => {
+      const pool = wheelPool(c, w); if (!pool.length || spinning) return;
+      const total = Math.max(1, Math.min(w.n, pool.length));
+      w.drawn = []; w.round = true; spinning = true;
+      showRes(true); $('#wh-out', o).hidden = true; $('#wh-spin', o).disabled = true; $('#wh-minus', o).disabled = true; $('#wh-plus', o).disabled = true;
+      spinOnce(0, total);
     };
     draw();
   });

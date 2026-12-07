@@ -17,7 +17,8 @@ Outil pour tablette ou téléphone : en deux touches, tu notes une remarque ou u
 - **Roue de tirage au sort** (🎡 Roue, dans la barre du cours) : « 🎲 Tourner » désigne un élève au hasard.
   - **Toute la classe** : touche le prénom d'un absent pour l'enlever de la roue (touche-le encore pour le remettre).
   - **Je choisis** : touche seulement les élèves à mettre dans la roue (« Tout cocher » / « Tout décocher »).
-  - Après un tirage : « ✕ Enlever de la roue » pour ne pas retomber sur le même élève, « 📝 Noter » pour ouvrir sa feuille de saisie. « ↺ Remettre » fait revenir les élèves déjà tirés.
+  - **Plusieurs élèves d'un coup** : règle le nombre avec − et ＋ à côté de « Tourner ». La roue tourne une fois par élève, et chaque élève tiré sort de la roue le temps du tirage : jamais deux fois le même.
+  - Après un tirage : touche un prénom tiré pour ouvrir sa feuille de saisie. « ✕ Enlever de la roue » pour ne pas retomber sur les mêmes élèves au tirage suivant. « ↺ Remettre » les fait revenir.
   - Absents et choix sont gardés pour la journée tant que l'appli reste ouverte. Rien n'est enregistré ni envoyé.
 - **Mode Chut** (🤫 Chut, dans la barre du cours) : à projeter. Le calme fait apparaître un dessin surprise, case par case (chat cool, fusée, glace, robot, donut, pieuvre, ou « ? » pour une surprise).
   - Choisis la **durée de calme** pour finir le dessin et le **niveau attendu** (silence, chuchotements, calme, travail de groupe).
